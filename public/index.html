@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة المشاريع - GLM-5.1 Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+        }
+        .card-gradient {
+            background: linear-gradient(145deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%);
+            backdrop-filter: blur(10px);
+        }
+        .glow {
+            box-shadow: 0 0 30px rgba(99, 102, 241, 0.3);
+        }
+    </style>
+</head>
+<body class="gradient-bg min-h-screen text-white">
+    <!-- Header -->
+    <header class="py-8 px-4 border-b border-white/10">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-4xl font-bold bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent">
+                        لوحة المشاريع
+                    </h1>
+                    <p class="text-gray-400 mt-2">GLM-5.1 Dashboard - مركز جميع مشاريعنا</p>
+                </div>
+                <div class="text-left">
+                    <div class="text-sm text-gray-400">تم التطوير بواسطة</div>
+                    <div class="text-lg font-semibold text-indigo-400">OpenClaw AI Assistant</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 py-12">
+        <!-- Stats Section -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+            <div class="card-gradient rounded-2xl p-6 border border-white/10">
+                <div class="text-3xl font-bold text-indigo-400" id="totalProjects">0</div>
+                <div class="text-gray-400 mt-1">إجمالي المشاريع</div>
+            </div>
+            <div class="card-gradient rounded-2xl p-6 border border-white/10">
+                <div class="text-3xl font-bold text-green-400" id="completedProjects">0</div>
+                <div class="text-gray-400 mt-1">مكتملة</div>
+            </div>
+            <div class="card-gradient rounded-2xl p-6 border border-white/10">
+                <div class="text-3xl font-bold text-yellow-400" id="inProgressProjects">0</div>
+                <div class="text-gray-400 mt-1">قيد التطوير</div>
+            </div>
+        </div>
+
+        <!-- Projects Grid -->
+        <div class="mb-8">
+            <h2 class="text-2xl font-bold mb-6 flex items-center gap-3">
+                <span class="w-2 h-8 bg-indigo-500 rounded-full"></span>
+                المشاريع
+            </h2>
+            <div id="projectsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Cards will be added here programmatically -->
+            </div>
+        </div>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="text-center py-16">
+            <div class="text-6xl mb-4">🚀</div>
+            <h3 class="text-2xl font-bold text-gray-300 mb-2">لا توجد مشاريع بعد</h3>
+            <p class="text-gray-500">سيتم إضافة المشاريع هنا تلقائياً عند إكمالها</p>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="py-8 px-4 border-t border-white/10 mt-12">
+        <div class="max-w-7xl mx-auto text-center">
+            <div class="text-gray-400 mb-2">
+                تم التطوير بواسطة <span class="text-indigo-400 font-semibold">OpenClaw AI Assistant</span>
+            </div>
+            <div class="text-sm text-gray-500">
+                لوحة المشاريع - GLM-5.1 Dashboard
+            </div>
+            <div class="text-xs text-gray-600 mt-2">
+                © 2026 Abeer Wasel - جميع الحقوق محفوظة
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Projects data - this will be updated programmatically
+        let projects = [];
+
+        // Function to add a new project card
+        function addProject(project) {
+            projects.push(project);
+            renderProjects();
+            updateStats();
+        }
+
+        // Function to render all projects
+        function renderProjects() {
+            const grid = document.getElementById('projectsGrid');
+            const emptyState = document.getElementById('emptyState');
+
+            if (projects.length === 0) {
+                grid.innerHTML = '';
+                emptyState.style.display = 'block';
+                return;
+            }
+
+            emptyState.style.display = 'none';
+            grid.innerHTML = projects.map(project => `
+                <div class="card-gradient rounded-2xl p-6 border border-white/10 card-hover transition-all duration-300 cursor-pointer">
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="text-4xl">${project.icon || '📦'}</div>
+                        <span class="px-3 py-1 rounded-full text-xs font-semibold ${
+                            project.status === 'completed' 
+                                ? 'bg-green-500/20 text-green-400' 
+                                : 'bg-yellow-500/20 text-yellow-400'
+                        }">
+                            ${project.status === 'completed' ? 'مكتمل' : 'قيد التطوير'}
+                        </span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">${project.title}</h3>
+                    <p class="text-gray-400 text-sm mb-4">${project.description}</p>
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs text-gray-500">${project.date || ''}</span>
+                        ${project.url ? `<a href="${project.url}" target="_blank" class="text-indigo-400 hover:text-indigo-300 text-sm">عرض ←</a>` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Function to update statistics
+        function updateStats() {
+            const total = projects.length;
+            const completed = projects.filter(p => p.status === 'completed').length;
+            const inProgress = projects.filter(p => p.status === 'in-progress').length;
+
+            document.getElementById('totalProjects').textContent = total;
+            document.getElementById('completedProjects').textContent = completed;
+            document.getElementById('inProgressProjects').textContent = inProgress;
+        }
+
+        // Initialize
+        renderProjects();
+        updateStats();
+
+        // Example: This is how you can add projects programmatically
+        // addProject({
+        //     title: 'اسم المشروع',
+        //     description: 'وصف المشروع',
+        //     icon: '🎯',
+        //     status: 'completed',
+        //     date: '2026-04-29',
+        //     url: 'https://example.com'
+        // });
+    </script>
+</body>
+</html>
